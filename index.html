@@ -15,6 +15,101 @@
 <meta name="apple-mobile-web-app-title" content="Crazy Town">
 </head>
 <body>
+<!-- CARICAMENTO:INIZIO · schermata di caricamento comune (originale in progetto-SANDY/condivisi/caricamento.html, si aggiorna con applica-caricamento.js: non modificarla qui) -->
+<div id="cc-caricamento" role="status" aria-live="polite" data-nome="Crazy Town">
+  <div class="cc-scatola">
+    <div class="cc-giro" aria-hidden="true"></div>
+    <div class="cc-nome">Crazy Town</div>
+    <div class="cc-fase">Apertura in corso…</div>
+    <div class="cc-tempo" aria-hidden="true"></div>
+    <button type="button" class="cc-riprova" hidden>Riprova</button>
+  </div>
+</div>
+<style>
+#cc-caricamento{position:fixed;inset:0;z-index:2147483647;display:flex;align-items:center;justify-content:center;padding:24px;background:#0f1114;color:#eceef2;font:16px/1.4 system-ui,-apple-system,"Segoe UI",Roboto,sans-serif;transition:opacity .35s ease;animation:cc-via 0s linear 25s forwards}
+#cc-caricamento.cc-fine{opacity:0;pointer-events:none}
+#cc-caricamento .cc-scatola{display:grid;justify-items:center;gap:10px;text-align:center;max-width:340px}
+#cc-caricamento .cc-giro{width:44px;height:44px;border-radius:50%;border:4px solid #2a2f37;border-top-color:#ff8a5c;animation:cc-gira .9s linear infinite}
+#cc-caricamento .cc-nome{font-size:20px;font-weight:700;margin-top:6px}
+#cc-caricamento .cc-fase{color:#a2a9b6;font-size:15px;min-height:1.4em}
+#cc-caricamento .cc-tempo{color:#6b7280;font-size:13px;font-variant-numeric:tabular-nums;min-height:1.2em}
+#cc-caricamento .cc-riprova{margin-top:8px;font:inherit;font-weight:600;border:0;border-radius:12px;padding:12px 22px;background:#ff8a5c;color:#0f1114;cursor:pointer}
+#cc-caricamento.cc-errore .cc-giro{animation:none;border-color:#5b2a2a;border-top-color:#ff8a8a}
+#cc-caricamento.cc-errore .cc-fase{color:#ffb4b4}
+@keyframes cc-gira{to{transform:rotate(360deg)}}
+@keyframes cc-via{to{visibility:hidden;opacity:0}}
+@media (prefers-reduced-motion:reduce){#cc-caricamento .cc-giro{animation-duration:2.4s}}
+</style>
+<script>
+(function () {
+  /* Se questo script non parte (es. bloccato), la schermata sparisce da sola dopo 25 s grazie a "cc-via". */
+  var el = document.getElementById('cc-caricamento');
+  if (!el) return;
+  el.style.animation = 'none';
+  var fase = el.querySelector('.cc-fase'), tempo = el.querySelector('.cc-tempo'), riprova = el.querySelector('.cc-riprova');
+  var t0 = Date.now(), finito = false, errore = false, inAttesa = 0;
+  riprova.onclick = function () { location.reload(); };
+  function scrivi(s) { if (!finito && !errore) fase.textContent = s; }
+  function sbaglio(s) {
+    if (finito) return;
+    errore = true; el.classList.add('cc-errore'); fase.textContent = s; riprova.hidden = false;
+  }
+  function fine() {
+    if (finito) return;
+    finito = true; clearInterval(orologio); el.classList.add('cc-fine');
+    setTimeout(function () { if (el.parentNode) el.parentNode.removeChild(el); }, 450);
+  }
+  /* le app possono guidarla: caricamentoFase('Carico la mappa…'), caricamentoFinito(), caricamentoErrore('…') */
+  window.caricamentoFase = scrivi;
+  window.caricamentoFinito = fine;
+  window.caricamentoErrore = sbaglio;
+
+  /* richieste in corso: dice che sta ricevendo i dati, e se la rete manca lo dice subito */
+  if (window.fetch) {
+    var f = window.fetch;
+    window.fetch = function () {
+      if (!finito) { inAttesa++; scrivi('Ricevo i dati…'); }
+      return f.apply(this, arguments).then(function (r) {
+        if (!finito) inAttesa = Math.max(0, inAttesa - 1);
+        return r;
+      }, function (e) {
+        if (!finito) { inAttesa = Math.max(0, inAttesa - 1); if (navigator.onLine === false) sbaglio('Sei senza connessione. Controlla internet e riprova.'); }
+        throw e;
+      });
+    };
+  }
+  window.addEventListener('offline', function () { sbaglio('Sei senza connessione. Controlla internet e riprova.'); });
+  window.addEventListener('online', function () { if (errore && !finito) location.reload(); });
+  window.addEventListener('error', function (e) {
+    if (e.target && e.target !== window && e.target.tagName === 'SCRIPT') sbaglio('Un pezzo dell\'app non si è scaricato. Riprova.');
+  }, true);
+
+  /* pronta = c'è qualcosa di visibile oltre a questa schermata */
+  function visibile() {
+    if (document.readyState === 'loading' || !document.body) return false;
+    var figli = document.body.children;
+    for (var i = 0; i < figli.length; i++) {
+      var n = figli[i];
+      if (n === el || /^(SCRIPT|STYLE|LINK|NOSCRIPT|TEMPLATE|META)$/.test(n.tagName)) continue;
+      var r = n.getBoundingClientRect();
+      if (r.width < 20 || r.height < 20) continue;
+      if ((n.innerText || '').trim() || n.tagName === 'CANVAS' || n.querySelector('canvas,img,svg,video,iframe,input,button')) return true;
+    }
+    return false;
+  }
+  var orologio = setInterval(function () {
+    if (visibile()) return fine();
+    var s = Math.round((Date.now() - t0) / 1000);
+    if (s >= 3) tempo.textContent = s + ' s';
+    if (errore) return;
+    if (s === 3 && !inAttesa) scrivi('Collegamento al server…');
+    if (s === 10) scrivi('Il server si sta svegliando: può volerci fino a un minuto.');
+    if (s === 45) { scrivi('Ci sta mettendo più del solito. Puoi aspettare o riprovare.'); riprova.hidden = false; }
+    if (s >= 90) sbaglio('Non risponde. Il server o il PC potrebbero essere spenti.');
+  }, 250);
+})();
+</script>
+<!-- CARICAMENTO:FINE -->
 <div id="viewport-center">
 <div id="game-container">
   <div id="canvas-rotate-wrap">
