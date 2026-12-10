@@ -60,6 +60,27 @@ si aggiungono a queste e, se sono in conflitto, prevalgono quelle del progetto.
 - Mantieni aggiornati il CLAUDE.md del progetto e le memorie quando cambia qualcosa di importante
   (struttura, comandi, regole, indirizzi).
 
+## Far lavorare il computer (così si usa meno Claude)
+
+- Per i lavori semplici e ripetitivi fai lavorare il PC, non Claude, fin dalla prima volta: se una cosa si
+  può fare con un programmino o con un'AI locale, preparala e usala, così non consuma l'abbonamento di Claude.
+- Cosa far fare al PC: lavori ripetitivi uguali (rinominare file, convertire o ridurre immagini, ordinare,
+  cercare, sistemare dati); lavori "da AI" semplici (riassunti, tradurre, classificare, descrivere immagini)
+  con un'AI locale (Ollama); la roba pesante (tante immagini, audio, dati); le prove e i controlli del progetto.
+- AI locale o Claude: l'AI locale (più debole) fa le cose semplici e ripetitive; Claude resta per le cose
+  difficili, delicate o per il codice.
+- Consuma poco: Claude prepara l'automazione una volta, poi controlla solo un campione o il risultato finito,
+  non passo per passo.
+- Strumento riusabile: l'automazione o lo strumento creato si tiene nel progetto (in una cartella `strumenti`),
+  così la volta dopo riparte da solo, senza Claude.
+- Se l'AI locale sbaglia o non ce la fa: riprova una volta in locale; se non basta, fa Claude solo la parte
+  difficile, non tutto il lavoro.
+- Dove gira: i lavori pesanti passano dalla coda comune (`C:\Progetti\coda`), uno alla volta, anche di notte.
+  Tutto in locale, niente servizi online a pagamento.
+- Creare una nuova AI locale: Claude può scaricare un modello nuovo solo dopo il tuo sì, e solo se è gratis e
+  con licenza che permette l'uso commerciale; prima dice quale modello, quanto pesa e cosa farà. Intanto usa
+  quelli già installati.
+
 ## Schermo delle app (telefono)
 
 Valgono per le app e i giochi, non per le risposte di Claude in chat.
