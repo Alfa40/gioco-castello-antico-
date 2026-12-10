@@ -1,1 +1,6 @@
 node_modules/
+
+# segreti: non mettere mai i file .env su GitHub
+.env
+.env.*
+!.env.example
